@@ -26,6 +26,7 @@ class User extends Authenticatable implements FilamentUser
     protected $fillable = [
         'name',
         'email',
+        'highest_level_education',
         'password',
         // * Datos personales adicionales
         'last_name',
@@ -85,7 +86,7 @@ class User extends Authenticatable implements FilamentUser
     {
         return $this->belongsToMany(Activity::class, 'activity_user')
             ->using(ActivityUser::class)
-            ->withPivot(['date_add_to_user_activity', 'recommendation_letter'])
+            ->withPivot(['date_add_to_user_activity', 'recommendation_letter', 'duty'])
             ->withTimestamps();
     }
 

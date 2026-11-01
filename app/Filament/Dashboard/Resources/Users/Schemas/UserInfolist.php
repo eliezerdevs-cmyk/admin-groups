@@ -78,16 +78,6 @@ class UserInfolist
                     ->icon('heroicon-o-user')
                     ->columns(['sm' => 2, 'md' => 3])
                     ->schema([
-                        /* TextEntry::make('name')
-                            ->label('Nombre'),
-
-                        TextEntry::make('last_name')
-                            ->label('Apellido paterno')
-                            ->placeholder('-'),
-
-                        TextEntry::make('second_last_name')
-                            ->label('Apellido materno')
-                            ->placeholder('-'), */
 
                         TextEntry::make('email')
                             ->label('Correo electrónico')
@@ -103,6 +93,10 @@ class UserInfolist
                             ->date('d/m/Y')
                             ->placeholder('-')
                             ->icon('heroicon-m-cake'),
+                        TextEntry::make('highest_level_education')
+                            ->label('Ultimo grado educativo')
+                            ->placeholder('-')
+                            ->icon('heroicon-o-academic-cap')
                     ]),
 
                 // ── Detalle Adicional ─────────────────────────────────────────────
@@ -190,6 +184,16 @@ class UserInfolist
                                     ->date('d/m/Y')
                                     ->placeholder('-')
                                     ->icon('heroicon-m-calendar'),
+
+                                TextEntry::make('duty')
+                                    ->label('Turno')
+                                    ->formatStateUsing(fn (?string $state): ?string => match ($state) {
+                                        'matutino' => 'Turno matutino',
+                                        'vespertino' => 'Turno vespertino',
+                                        default => $state,
+                                    })
+                                    ->placeholder('-')
+                                    ->icon('heroicon-m-clock'),
 
                                 IconEntry::make('recommendation_letter')
                                     ->label('Carta')

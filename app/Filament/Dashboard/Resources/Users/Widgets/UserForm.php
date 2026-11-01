@@ -379,6 +379,11 @@ class UserForm
                                     ->label('Dirección')
                                     ->rows(2)
                                     ->visible(self::visibleSiNoOculto('address')),
+
+                                TextInput::make('highest_level_education')
+                                    ->label('Ultimo grado educativo')
+                                    ->prefixIcon('heroicon-o-academic-cap')
+                                    ->visible(self::visibleSiNoOculto('highest_level_education'))
                             ]),
 
                         // ─ Pertenencia al grupo ───────────────────────────
@@ -460,6 +465,7 @@ class UserForm
                                             ->afterStateUpdated(function (Set $set, $state) {
                                                 if (! $state || ! Activity::where('id', $state)->where('requires_guard_day', true)->exists()) {
                                                     $set('guard_day', null);
+                                                    $set('duty', null);
                                                     $set('../../guard_day', null);
                                                 }
                                             })
@@ -508,6 +514,36 @@ class UserForm
                                             ->live()
                                             ->afterStateUpdated(function (Set $set, $state) {
                                                 $set('../../guard_day', $state);
+                                            }),
+
+                                        Select::make('duty')
+                                            ->label('Turno')
+                                            ->options([
+                                                'matutino' => 'Turno matutino',
+                                                'vespertino' => 'Turno vespertino',
+                                            ])
+                                            ->prefixIcon('heroicon-o-clock')
+                                            ->native(false)
+                                            ->placeholder('Seleccionar turno...')
+                                            ->visible(function (Get $get): bool {
+                                                if (self::campoOculto('guard_day', $get('../../roles'))) {
+                                                    return false;
+                                                }
+
+                                                $activityId = $get('activity_id');
+
+                                                return $activityId
+                                                    && Activity::whereKey($activityId)
+                                                        ->where('requires_guard_day', true)
+                                                        ->exists();
+                                            })
+                                            ->required(function (Get $get): bool {
+                                                $activityId = $get('activity_id');
+
+                                                return $activityId
+                                                    && Activity::whereKey($activityId)
+                                                        ->where('requires_guard_day', true)
+                                                        ->exists();
                                             }),
 
                                         DatePicker::make('date_add_to_user_activity')

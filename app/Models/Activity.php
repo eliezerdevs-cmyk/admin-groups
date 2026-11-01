@@ -27,7 +27,7 @@ class Activity extends Model
     {
         return $this->belongsToMany(User::class, 'activity_user')
             ->using(ActivityUser::class)
-            ->withPivot(['date_add_to_user_activity', 'recommendation_letter'])
+            ->withPivot(['date_add_to_user_activity', 'recommendation_letter', 'duty'])
             ->withTimestamps();
     }
 
