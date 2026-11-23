@@ -13,7 +13,6 @@ enum GuardDay: string
     case Friday    = 'friday';
     case Saturday  = 'saturday';
     case Sunday    = 'sunday';
-    case Baja      = 'baja';
 
     public function label(): string
     {
@@ -25,7 +24,6 @@ enum GuardDay: string
             self::Friday    => 'Viernes',
             self::Saturday  => 'Sábado',
             self::Sunday    => 'Domingo',
-            self::Baja      => 'Baja',
         };
     }
 
