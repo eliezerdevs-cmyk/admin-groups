@@ -3,6 +3,7 @@
 namespace App\Filament\Dashboard\Pages;
 
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Pages\Page;
 use Filament\Tables\Table;
 use Filament\Actions\ViewAction;
@@ -28,6 +29,7 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Columns\IconColumn;
 class CustomUserList extends Page implements HasTable
 {
+    use HasPageShield;
     use InteractsWithTable;
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUser;
     protected static ?string $navigationLabel = 'Listas'; // Nombre en el menú
