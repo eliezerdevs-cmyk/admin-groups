@@ -14,8 +14,6 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Infolist;
 use Filament\Support\Icons\Heroicon;
 use BackedEnum;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 use App\Enums\GuardDay;
 use Filament\Schemas\Components\Section;
@@ -27,6 +25,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Columns\IconColumn;
+use Spatie\Permission\Models\Role;
+
 class CustomUserList extends Page implements HasTable
 {
     use HasPageShield;
@@ -35,19 +35,81 @@ class CustomUserList extends Page implements HasTable
     protected static ?string $navigationLabel = 'Listas'; // Nombre en el menú
     protected static ?string $title = 'Listas';
     protected string $view = 'filament.dashboard.pages.custom-user-list';
-    public ?string $activeTab = 'todos';
+    public string $filterType = 'todos';
+    public ?string $filterValue = null;
+
+    public function updatedFilterType(): void
+    {
+        $this->filterValue = null;
+        $this->resetTable();
+    }
+
+    public function updatedFilterValue(): void
+    {
+        $this->resetTable();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->filterType = 'todos';
+        $this->filterValue = null;
+        $this->resetTable();
+    }
+
+    public function getFilterTypes(): array
+    {
+        return [
+            'todos' => 'Todos los usuarios',
+            'guardia' => 'Por día de guardia',
+            'rol' => 'Por rol',
+        ];
+    }
+
+    public function getFilterValueOptions(): array
+    {
+        return match ($this->filterType) {
+            'guardia' => GuardDay::options(),
+            'rol' => Role::query()
+                ->orderBy('name')
+                ->pluck('name', 'id')
+                ->mapWithKeys(fn (string $name, int|string $id): array => [(string) $id => $this->formatRoleName($name)])
+                ->toArray(),
+            default => [],
+        };
+    }
+
+    public function getFilteredUserCount(): int
+    {
+        return $this->applyFilters(User::query())->count();
+    }
+
+    private function formatRoleName(string $name): string
+    {
+        return ucfirst(str_replace(['_', '-'], ' ', $name));
+    }
+
+    private function applyFilters(Builder $query): Builder
+    {
+        if ($this->filterType === 'guardia' && $this->filterValue) {
+            $query->where('guard_day', $this->filterValue);
+        }
+
+        if ($this->filterType === 'rol' && $this->filterValue) {
+            $roleId = (int) $this->filterValue;
+
+            $query->whereHas('roles', function (Builder $roleQuery) use ($roleId) {
+                $roleQuery->whereKey($roleId);
+            });
+        }
+
+        return $query;
+    }
 
     public function table(Table $table): Table
     {
         return $table
             ->query(User::query())
-            // 2. Modificamos la query según la pestaña seleccionada
-            ->modifyQueryUsing(function (Builder $query) {
-                if ($this->activeTab === 'todos' || !$this->activeTab) {
-                    return $query;
-                }
-                return $query->where('guard_day', $this->activeTab);
-            })
+            ->modifyQueryUsing(fn (Builder $query) => $this->applyFilters($query))
             ->columns([
                 TextColumn::make('name')->label('Nombre Completo')->searchable()->state(fn ($record) => trim(
                                             ($record->name ?? '') . ' ' .
@@ -64,6 +126,11 @@ class CustomUserList extends Page implements HasTable
                                 default    => $state ?? '-',
                             })->badge(),
                 TextColumn::make('guard_day')->label('Día de Guardia')->formatStateUsing(fn (string $state): string => GuardDay::tryFrom($state)?->label() ?? $state)->badge()->searchable(),
+                TextColumn::make('roles.name')
+                    ->label('Rol')
+                    ->formatStateUsing(fn (?string $state): string => $state ? $this->formatRoleName($state) : 'Sin rol')
+                    ->badge()
+                    ->searchable(),
                 IconColumn::make('is_active')
                     ->label('Estado')
                     ->boolean()
@@ -253,19 +320,4 @@ class CustomUserList extends Page implements HasTable
             ]);
     }
 
-    public function getTabs(): array
-    {
-        $tabs = [
-            'todos' => Tab::make('Todos')
-                ->badge(User::query()->count()),
-        ];
-
-        // Añadimos los días del Enum dinámicamente
-        foreach (GuardDay::cases() as $day) {
-            $tabs[$day->value] = Tab::make($day->label())
-                ->badge(User::query()->where('guard_day', $day->value)->count());
-        }
-
-        return $tabs;
-    }
 }

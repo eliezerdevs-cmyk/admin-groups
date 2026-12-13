@@ -4,16 +4,16 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles, SoftDeletes;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -59,10 +59,10 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'birth_date'           => 'date',
-            'join_date'            => 'date',
+            'birth_date' => 'date',
+            'join_date' => 'date',
             'recommendation_letter' => 'boolean',
-            'is_active'            => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -100,6 +100,11 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(Group::class, 'admin_user_id');
     }
 
+    public function skills()
+    {
+        return $this->belongsToMany(Skill::class, 'skill_user')->withTimestamps();
+    }
+
     public function auxiliaryGroups()
     {
         return $this->hasMany(Group::class, 'aux_user_id');
@@ -119,21 +124,21 @@ class User extends Authenticatable implements FilamentUser
     public static function genderOptions(): array
     {
         return [
-            'male'   => 'Masculino',
+            'male' => 'Masculino',
             'female' => 'Femenino',
-            'other'  => 'Otro',
+            'other' => 'Otro',
         ];
     }
 
     public static function maritalStatusOptions(): array
     {
         return [
-            'child'             => 'Niño/a',
-            'young'             => 'Joven',
-            'single'            => 'Solo/a',
-            'married_young'     => 'Casado/a Chico',
-            'married_adult'     => 'Casado/a Mediano',
-            'married_old'       => 'Casado/a Grande',
+            'child' => 'Niño/a',
+            'young' => 'Joven',
+            'single' => 'Solo/a',
+            'married_young' => 'Casado/a Chico',
+            'married_adult' => 'Casado/a Mediano',
+            'married_old' => 'Casado/a Grande',
         ];
     }
 }

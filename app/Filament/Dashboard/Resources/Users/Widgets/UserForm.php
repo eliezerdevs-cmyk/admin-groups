@@ -3,12 +3,10 @@
 namespace App\Filament\Dashboard\Resources\Users\Widgets;
 
 use App\Enums\GuardDay;
-use App\Models\Group;
 use App\Models\Activity;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
@@ -22,7 +20,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Spatie\Permission\Models\Role;
 
-//use Filament\Schemas\Components\Actions\Action;
+// use Filament\Schemas\Components\Actions\Action;
 
 class UserForm
 {
@@ -79,15 +77,15 @@ class UserForm
     {
         $uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         $lowercase = 'abcdefghijklmnopqrstuvwxyz';
-        $numbers   = '0123456789';
-        $symbols   = '!@#$%^*()-_=+[]{}|;:,?';
+        $numbers = '0123456789';
+        $symbols = '!@#$%^*()-_=+[]{}|;:,?';
 
-        $password  = $uppercase[random_int(0, strlen($uppercase) - 1)];
+        $password = $uppercase[random_int(0, strlen($uppercase) - 1)];
         $password .= $lowercase[random_int(0, strlen($lowercase) - 1)];
         $password .= $numbers[random_int(0, strlen($numbers) - 1)];
         $password .= $symbols[random_int(0, strlen($symbols) - 1)];
 
-        $all = $uppercase . $lowercase . $numbers . $symbols;
+        $all = $uppercase.$lowercase.$numbers.$symbols;
         for ($i = 4; $i < $length; $i++) {
             $password .= $all[random_int(0, strlen($all) - 1)];
         }
@@ -112,7 +110,7 @@ class UserForm
         if (self::$roleIdToNameMap === null) {
             self::$roleIdToNameMap = Role::query()
                 ->pluck('name', 'id')
-                ->mapWithKeys(fn($name, $id) => [(string) $id => $name])
+                ->mapWithKeys(fn ($name, $id) => [(string) $id => $name])
                 ->all();
         }
 
@@ -122,8 +120,8 @@ class UserForm
     /**
      * Indica si un campo debe ocultarse para el estado actual de roles.
      *
-     * @param  string            $field      Nombre del campo (name, email, password, etc.)
-     * @param  array|string|null $rolesState IDs de los roles seleccionados en el formulario.
+     * @param  string  $field  Nombre del campo (name, email, password, etc.)
+     * @param  array|string|null  $rolesState  IDs de los roles seleccionados en el formulario.
      */
     protected static function campoOculto(string $field, mixed $rolesState): bool
     {
@@ -149,7 +147,7 @@ class UserForm
      */
     protected static function visibleSiNoOculto(string $field): \Closure
     {
-        return fn(Get $get): bool => ! self::campoOculto($field, $get('roles'));
+        return fn (Get $get): bool => ! self::campoOculto($field, $get('roles'));
     }
 
     /**
@@ -204,8 +202,6 @@ class UserForm
                     ->columnSpan(3)
                     ->schema([
 
-                        
-
                         // ─ Acceso al sistema ─────────────────────────────
                         Section::make('Acceso al sistema')
                             ->icon('heroicon-o-lock-closed')
@@ -217,115 +213,112 @@ class UserForm
 
                                 return [
                                     FileUpload::make('photo')
-                                    ->label('Foto de perfil')
-                                    ->image()
-                                    ->imageEditor()
-                                    ->imageEditorAspectRatios(['1:1', '4:3'])
-                                    ->directory('users/photos')
-                                    ->disk('private')
-                                    ->visibility('private')
-                                    ->imagePreviewHeight('100')
-                                    ->panelAspectRatio('1:1')
-                                    ->panelLayout('integrated')
-                                    ->uploadingMessage('Subiendo foto...')
-                                    ->helperText('JPG, PNG o WEBP · Máx. 2 MB')
-                                    ->columnSpan(1),
+                                        ->label('Foto de perfil')
+                                        ->image()
+                                        ->imageEditor()
+                                        ->imageEditorAspectRatios(['1:1', '4:3'])
+                                        ->directory('users/photos')
+                                        ->disk('private')
+                                        ->visibility('private')
+                                        ->imagePreviewHeight('100')
+                                        ->panelAspectRatio('1:1')
+                                        ->panelLayout('integrated')
+                                        ->uploadingMessage('Subiendo foto...')
+                                        ->helperText('JPG, PNG o WEBP · Máx. 2 MB')
+                                        ->columnSpan(1),
 
                                     Section::make([
 
-                                            TextInput::make('name')
-                                                ->label('Nombre')
-                                                ->prefixIcon('heroicon-o-user')
-                                                ->required(),
-        
-                                            TextInput::make('last_name')
-                                                ->label('Primer apellido')
-                                                ->prefixIcon('heroicon-o-user')
-                                                ->visible(self::visibleSiNoOculto('last_name')),
-        
-                                            TextInput::make('second_last_name')
-                                                ->label('Segundo apellido')
-                                                ->prefixIcon('heroicon-o-user')
-                                                ->visible(self::visibleSiNoOculto('second_last_name')),
-        
-                                            Select::make('roles')
-                                                ->label('Rol del sistema')
-                                                ->multiple()
-                                                ->relationship('roles', 'name', fn($query) => $query->orderBy('name'))
-                                                ->searchable()
-                                                ->preload()
-                                                ->default([$registradoId])
-                                                ->required()
-                                                ->live()
-                                                ->prefixIcon('heroicon-o-shield-check')
-                                                ->afterStateUpdated(function (Set $set, $state) {
-                                                    // Limpia cualquier campo que ahora quede oculto
-                                                    self::limpiarCamposOcultos($set, $state);
-                                                })
-                                                ->hint('Define los permisos del usuario.'),
-        
-                                            TextInput::make('email')
-                                                ->label('Correo electrónico')
-                                                ->prefixIcon('heroicon-o-envelope')
-                                                ->email()
-                                                ->unique(ignoreRecord: true)
-                                                ->visible(self::visibleSiNoOculto('email'))
-                                                ->required(
-                                                    fn(Get $get): bool =>
-                                                    ! self::campoOculto('email', $get('roles'))
-                                                ),
-        
-                                            TextInput::make('password')
-                                                ->label('Contraseña')
-                                                ->password()
-                                                ->revealable()
-                                                ->dehydrateStateUsing(fn($state) => filled($state) ? bcrypt($state) : null)
-                                                ->dehydrated(fn($state) => filled($state))
-                                                ->visible(self::visibleSiNoOculto('password'))
-                                                ->required(
-                                                    fn(Get $get, string $operation): bool =>
-                                                    $operation === 'create'
-                                                        && ! self::campoOculto('password', $get('roles'))
-                                                )
-                                                ->suffixActions([
-                                                    Action::make('generate_password')
-                                                        ->label('Generar')
-                                                        ->icon('heroicon-m-key')
-                                                        ->color('info')
-                                                        ->action(function (Set $set) {
-                                                            $password = self::generatePassword();
-                                                            $set('password', $password);
-                                                            $set('password_confirmation', $password);
-                                                        }),
-                                                    Action::make('copy_password')
-                                                        ->label('Copiar')
-                                                        ->icon('heroicon-m-clipboard')
-                                                        ->color('gray')
-                                                        ->alpineClickHandler(
-                                                            "navigator.clipboard.writeText(\$wire.data.password ?? '')
+                                        TextInput::make('name')
+                                            ->label('Nombre')
+                                            ->prefixIcon('heroicon-o-user')
+                                            ->required(),
+
+                                        TextInput::make('last_name')
+                                            ->label('Primer apellido')
+                                            ->prefixIcon('heroicon-o-user')
+                                            ->visible(self::visibleSiNoOculto('last_name')),
+
+                                        TextInput::make('second_last_name')
+                                            ->label('Segundo apellido')
+                                            ->prefixIcon('heroicon-o-user')
+                                            ->visible(self::visibleSiNoOculto('second_last_name')),
+
+                                        Select::make('roles')
+                                            ->label('Rol del sistema')
+                                            ->multiple()
+                                            ->relationship('roles', 'name', fn ($query) => $query->orderBy('name'))
+                                            ->searchable()
+                                            ->preload()
+                                            ->default([$registradoId])
+                                            ->required()
+                                            ->live()
+                                            ->prefixIcon('heroicon-o-shield-check')
+                                            ->afterStateUpdated(function (Set $set, $state) {
+                                                // Limpia cualquier campo que ahora quede oculto
+                                                self::limpiarCamposOcultos($set, $state);
+                                            })
+                                            ->hint('Define los permisos del usuario.'),
+
+                                        TextInput::make('email')
+                                            ->label('Correo electrónico')
+                                            ->prefixIcon('heroicon-o-envelope')
+                                            ->email()
+                                            ->unique(ignoreRecord: true)
+                                            ->visible(self::visibleSiNoOculto('email'))
+                                            ->required(
+                                                fn (Get $get): bool => ! self::campoOculto('email', $get('roles'))
+                                            ),
+
+                                        TextInput::make('password')
+                                            ->label('Contraseña')
+                                            ->password()
+                                            ->revealable()
+                                            ->dehydrateStateUsing(fn ($state) => filled($state) ? bcrypt($state) : null)
+                                            ->dehydrated(fn ($state) => filled($state))
+                                            ->visible(self::visibleSiNoOculto('password'))
+                                            ->required(
+                                                fn (Get $get, string $operation): bool => $operation === 'create'
+                                                    && ! self::campoOculto('password', $get('roles'))
+                                            )
+                                            ->suffixActions([
+                                                Action::make('generate_password')
+                                                    ->label('Generar')
+                                                    ->icon('heroicon-m-key')
+                                                    ->color('info')
+                                                    ->action(function (Set $set) {
+                                                        $password = self::generatePassword();
+                                                        $set('password', $password);
+                                                        $set('password_confirmation', $password);
+                                                    }),
+                                                Action::make('copy_password')
+                                                    ->label('Copiar')
+                                                    ->icon('heroicon-m-clipboard')
+                                                    ->color('gray')
+                                                    ->alpineClickHandler(
+                                                        "navigator.clipboard.writeText(\$wire.data.password ?? '')
                                                                 .then(() => \$tooltip('¡Copiado!', { theme: 'light' }))"
-                                                        ),
-                                                ]),
-        
-                                            TextInput::make('password_confirmation')
-                                                ->label('Confirmar contraseña')
-                                                ->password()
-                                                ->revealable()
-                                                ->dehydrated(false)
-                                                ->visible(self::visibleSiNoOculto('password_confirmation'))
-                                                ->required(
-                                                    fn(Get $get, string $operation): bool =>
-                                                    $operation === 'create'
-                                                        && ! self::campoOculto('password_confirmation', $get('roles'))
-                                                )
-                                                ->same('password'),
-        
-                                            Toggle::make('is_active')
-                                                ->label('Usuario activo')
-                                                ->helperText('Si se desactiva, se considera como baja en el sistema.')
-                                                ->default(true)
-                                                ->inline(false),
-                                        ])->columnSpan(2)->columns(2),
+                                                    ),
+                                            ]),
+
+                                        TextInput::make('password_confirmation')
+                                            ->label('Confirmar contraseña')
+                                            ->password()
+                                            ->revealable()
+                                            ->dehydrated(false)
+                                            ->visible(self::visibleSiNoOculto('password_confirmation'))
+                                            ->required(
+                                                fn (Get $get, string $operation): bool => $operation === 'create'
+                                                    && ! self::campoOculto('password_confirmation', $get('roles'))
+                                            )
+                                            ->same('password'),
+
+                                        Toggle::make('is_active')
+                                            ->label('Usuario activo')
+                                            ->helperText('Si se desactiva, se considera como baja en el sistema.')
+                                            ->default(true)
+                                            ->inline(false),
+                                    ])->columnSpan(2)->columns(2),
                                 ];
                             }),
 
@@ -345,9 +338,9 @@ class UserForm
                                 Select::make('gender')
                                     ->label('Género')
                                     ->options([
-                                        'male'   => 'Masculino',
+                                        'male' => 'Masculino',
                                         'female' => 'Femenino',
-                                        'other'  => 'Otro',
+                                        'other' => 'Otro',
                                     ])
                                     ->placeholder('Seleccionar')
                                     ->prefixIcon('heroicon-o-user-circle')
@@ -357,12 +350,12 @@ class UserForm
                                 Select::make('marital_status')
                                     ->label('Estado civil')
                                     ->options([
-                                        'child'         => 'Niño/a',
-                                        'young'         => 'Joven',
-                                        'single'        => 'Solo/a',
+                                        'child' => 'Niño/a',
+                                        'young' => 'Joven',
+                                        'single' => 'Solo/a',
                                         'married_young' => 'Casado/a Chico',
                                         'married_adult' => 'Casado/a Mediano',
-                                        'married_old'   => 'Casado/a Grande',
+                                        'married_old' => 'Casado/a Grande',
                                     ])
                                     ->placeholder('Seleccionar')
                                     ->prefixIcon('heroicon-o-heart')
@@ -383,7 +376,7 @@ class UserForm
                                 TextInput::make('highest_level_education')
                                     ->label('Ultimo grado educativo')
                                     ->prefixIcon('heroicon-o-academic-cap')
-                                    ->visible(self::visibleSiNoOculto('highest_level_education'))
+                                    ->visible(self::visibleSiNoOculto('highest_level_education')),
                             ]),
 
                         // ─ Pertenencia al grupo ───────────────────────────
@@ -399,7 +392,7 @@ class UserForm
                                     ->relationship(
                                         'groups',
                                         'name',
-                                        fn($query) => $query->where('active', true)->orderBy('name')
+                                        fn ($query) => $query->where('active', true)->orderBy('name')
                                     )
                                     ->searchable()
                                     ->preload()
@@ -424,6 +417,27 @@ class UserForm
                                     ->visible(self::visibleSiNoOculto('recommendation_letter')),
                             ]),
 
+                        Section::make('Habilidades')
+                            ->description('Asigna las habilidades que posee el usuario.')
+                            ->icon('heroicon-o-academic-cap')
+                            ->collapsible()
+                            ->schema([
+                                Select::make('skills')
+                                    ->label('Habilidades')
+                                    ->multiple()
+                                    ->relationship(
+                                        'skills',
+                                        'name',
+                                        fn ($query) => $query->where('active', true)->orderBy('name')
+                                    )
+                                    ->searchable()
+                                    ->preload()
+                                    ->prefixIcon('heroicon-o-academic-cap')
+                                    ->hint('Solo habilidades activas.')
+                                    ->placeholder('Seleccionar habilidades...')
+                                    ->visible(self::visibleSiNoOculto('skills')),
+                            ]),
+
                         Section::make('Actividades')
                             ->description('Define las actividades en las que participa el usuario, su fecha de registro y carta de recomendación.')
                             ->icon('heroicon-o-rectangle-stack')
@@ -438,14 +452,17 @@ class UserForm
                                         $data['guard_day'] = User::query()
                                             ->whereKey($data['user_id'] ?? null)
                                             ->value('guard_day');
+
                                         return $data;
                                     })
                                     ->mutateRelationshipDataBeforeCreateUsing(function (array $data): array {
                                         unset($data['guard_day']);
+
                                         return $data;
                                     })
                                     ->mutateRelationshipDataBeforeSaveUsing(function (array $data): array {
                                         unset($data['guard_day']);
+
                                         return $data;
                                     })
                                     ->schema([
@@ -454,7 +471,7 @@ class UserForm
                                             ->relationship(
                                                 'activity',
                                                 'name',
-                                                fn($query) => $query->where('active', true)->orderBy('name')
+                                                fn ($query) => $query->where('active', true)->orderBy('name')
                                             )
                                             ->searchable()
                                             ->preload()
@@ -562,7 +579,7 @@ class UserForm
                                             ->inline(false)
                                             ->default(false),
                                     ])
-                                    ->itemLabel(fn(array $state): ?string => Activity::find($state['activity_id'] ?? null)?->name)
+                                    ->itemLabel(fn (array $state): ?string => Activity::find($state['activity_id'] ?? null)?->name)
                                     ->collapsible()
                                     ->defaultItems(0)
                                     ->columnSpanFull()

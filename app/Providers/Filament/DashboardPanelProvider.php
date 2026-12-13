@@ -31,6 +31,7 @@ class DashboardPanelProvider extends PanelProvider
 
         return $panel
             ->default()
+            //->viteTheme('resources/css/app.css')
             ->id('dashboard')
             ->path('dashboard')
             ->login()
@@ -55,6 +56,7 @@ class DashboardPanelProvider extends PanelProvider
                 /* AccountWidget::class,
                 FilamentInfoWidget::class, */
                 \App\Filament\Dashboard\Resources\Users\Widgets\CountRegisters::class,
+                \App\Filament\Dashboard\Resources\Events\Widgets\EventsCalendar::class,
             ])
             ->middleware([
                 EncryptCookies::class,
