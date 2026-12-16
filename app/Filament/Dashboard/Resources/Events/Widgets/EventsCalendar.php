@@ -4,6 +4,7 @@ namespace App\Filament\Dashboard\Resources\Events\Widgets;
 
 use App\Models\Event;
 use Filament\Widgets\Widget;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Computed;
 
@@ -52,7 +53,7 @@ class EventsCalendar extends Widget
     public function getCalendarWeeks(): array
     {
         $month = Carbon::createFromFormat('!Y-m', $this->month)->startOfMonth();
-        $eventsByDate = Event::query()
+        $eventsByDate = $this->visibleEventsQuery()
             ->whereBetween('start_date', [$month, $month->copy()->endOfMonth()])
             ->orderBy('start_date')
             ->get()
@@ -83,7 +84,7 @@ class EventsCalendar extends Widget
         $this->validateOnly('month');
 
         $month = Carbon::createFromFormat('!Y-m', $this->month)->startOfMonth();
-        $event = Event::query()
+        $event = $this->visibleEventsQuery()
             ->whereKey($eventId)
             ->whereBetween('start_date', [$month, $month->copy()->endOfMonth()])
             ->first();
@@ -103,6 +104,18 @@ class EventsCalendar extends Widget
             return null;
         }
 
-        return Event::query()->find($this->selectedEventId);
+        return $this->visibleEventsQuery()->find($this->selectedEventId);
+    }
+
+    private function visibleEventsQuery(): Builder
+    {
+        $user = auth()->user();
+        $query = Event::query();
+
+        if (! $user) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('activity.users', fn (Builder $query): Builder => $query->whereKey($user->getKey()));
     }
 }

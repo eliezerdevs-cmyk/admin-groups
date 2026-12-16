@@ -2,8 +2,10 @@
 
 namespace App\Filament\Dashboard\Resources\Events\Schemas;
 
+use App\Models\Activity;
 use Closure;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -27,6 +29,15 @@ class EventForm
                         Textarea::make('description')
                             ->label('Descripción')
                             ->rows(4),
+                        Select::make('activity_id')
+                            ->label('Actividad')
+                            ->options(fn (): array => Activity::query()
+                                ->where('active', true)
+                                ->orderBy('name')
+                                ->pluck('name', 'id')
+                                ->all())
+                            ->searchable()
+                            ->required(),
                         DateTimePicker::make('start_date')
                             ->label('Fecha y hora de inicio')
                             ->helperText('El evento debe iniciar y terminar en la misma fecha.')

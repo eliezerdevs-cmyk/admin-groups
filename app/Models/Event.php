@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Event extends Model
@@ -12,6 +13,7 @@ class Event extends Model
     protected $fillable = [
         'name',
         'description',
+        'activity_id',
         'start_date',
         'end_date',
         'is_closed',
@@ -24,4 +26,9 @@ class Event extends Model
         'is_closed' => 'boolean',
         'is_cancelled' => 'boolean',
     ];
+
+    public function activity(): BelongsTo
+    {
+        return $this->belongsTo(Activity::class);
+    }
 }
