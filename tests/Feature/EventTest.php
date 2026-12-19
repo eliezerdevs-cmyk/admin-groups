@@ -71,4 +71,41 @@ class EventTest extends TestCase
             ->call('selectEvent', $hiddenEvent->id)
             ->assertSet('selectedEventId', null);
     }
+
+    public function test_calendar_shows_multi_day_events_on_each_day_in_their_range(): void
+    {
+        $user = User::factory()->create();
+        $activity = Activity::create([
+            'name' => 'Actividad del usuario',
+            'active' => true,
+        ]);
+        $user->activities()->attach($activity);
+        $event = Event::create([
+            'name' => 'Encuentro de varios días',
+            'activity_id' => $activity->id,
+            'start_date' => '2026-11-30 20:00:00',
+            'end_date' => '2026-12-02 02:00:00',
+        ]);
+
+        $calendar = Livewire::actingAs($user)
+            ->test(EventsCalendar::class)
+            ->set('month', '2026-12');
+
+        $days = collect($calendar->instance()->getCalendarWeeks())
+            ->flatten(1)
+            ->keyBy(fn (array $day): string => $day['date']->toDateString());
+
+        $this->assertSame(
+            [$event->id],
+            $days->get('2026-12-01')['events']->pluck('id')->all(),
+        );
+        $this->assertSame(
+            [$event->id],
+            $days->get('2026-12-02')['events']->pluck('id')->all(),
+        );
+
+        $calendar
+            ->call('selectEvent', $event->id)
+            ->assertSet('selectedEventId', $event->id);
+    }
 }

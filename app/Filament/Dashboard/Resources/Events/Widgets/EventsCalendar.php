@@ -53,14 +53,33 @@ class EventsCalendar extends Widget
     public function getCalendarWeeks(): array
     {
         $month = Carbon::createFromFormat('!Y-m', $this->month)->startOfMonth();
-        $eventsByDate = $this->visibleEventsQuery()
-            ->whereBetween('start_date', [$month, $month->copy()->endOfMonth()])
+        $monthEnd = $month->copy()->endOfMonth();
+        $events = $this->visibleEventsQuery()
+            ->where('start_date', '<=', $monthEnd->copy()->endOfDay())
+            ->where('end_date', '>=', $month->copy()->startOfDay())
             ->orderBy('start_date')
-            ->get()
-            ->groupBy(fn (Event $event): string => $event->start_date->toDateString());
+            ->get();
+        $eventsByDate = [];
+
+        foreach ($events as $event) {
+            $eventStart = $event->start_date->copy()->startOfDay();
+            $eventEnd = $event->end_date->copy()->startOfDay();
+
+            if ($eventStart->lt($month)) {
+                $eventStart = $month->copy();
+            }
+
+            if ($eventEnd->gt($monthEnd)) {
+                $eventEnd = $monthEnd->copy();
+            }
+
+            for ($date = $eventStart->copy(); $date->lte($eventEnd); $date->addDay()) {
+                $eventsByDate[$date->toDateString()][] = $event;
+            }
+        }
 
         $gridStart = $month->copy()->startOfWeek(Carbon::MONDAY);
-        $gridEnd = $month->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY);
+        $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
         $cells = [];
 
         for ($date = $gridStart->copy(); $date->lte($gridEnd); $date->addDay()) {
@@ -71,7 +90,7 @@ class EventsCalendar extends Widget
                 'date' => $calendarDate,
                 'isCurrentMonth' => $isCurrentMonth,
                 'events' => $isCurrentMonth
-                    ? $eventsByDate->get($calendarDate->toDateString(), collect())
+                    ? collect($eventsByDate[$calendarDate->toDateString()] ?? [])
                     : collect(),
             ];
         }
@@ -86,7 +105,8 @@ class EventsCalendar extends Widget
         $month = Carbon::createFromFormat('!Y-m', $this->month)->startOfMonth();
         $event = $this->visibleEventsQuery()
             ->whereKey($eventId)
-            ->whereBetween('start_date', [$month, $month->copy()->endOfMonth()])
+            ->where('start_date', '<=', $month->copy()->endOfMonth()->endOfDay())
+            ->where('end_date', '>=', $month->copy()->startOfDay())
             ->first();
 
         $this->selectedEventId = $event?->getKey();
