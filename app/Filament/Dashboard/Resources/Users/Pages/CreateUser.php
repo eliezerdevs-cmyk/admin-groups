@@ -2,14 +2,14 @@
 
 namespace App\Filament\Dashboard\Resources\Users\Pages;
 
+use App\Filament\Dashboard\Resources\Pages\CreateResourceRecord;
 use App\Filament\Dashboard\Resources\Users\UserResource;
+use App\Mail\WelcomeUserMail;
 use Filament\Notifications\Notification;
-use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\WelcomeUserMail;
 
-class CreateUser extends CreateRecord
+class CreateUser extends CreateResourceRecord
 {
     protected static string $resource = UserResource::class;
 
@@ -41,7 +41,6 @@ class CreateUser extends CreateRecord
         return $data;
     }
 
-
     /**
      * Hook que se ejecuta inmediatamente después de crear el registro en la BD.
      */
@@ -54,9 +53,9 @@ class CreateUser extends CreateRecord
             try {
                 Mail::to($user->email)->send(new WelcomeUserMail($user, $this->plainPassword));
 
-                Log::info('Correo de bienvenida enviado a: ' . $user->email);
+                Log::info('Correo de bienvenida enviado a: '.$user->email);
             } catch (\Exception $e) {
-                Log::error('Error al enviar correo de bienvenida: ' . $e->getMessage());
+                Log::error('Error al enviar correo de bienvenida: '.$e->getMessage());
 
                 Notification::make()
                     ->warning()
@@ -66,20 +65,5 @@ class CreateUser extends CreateRecord
                     ->send();
             }
         }
-    }
-
-    protected function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
-    }
-
-    protected function getCreatedNotification(): ?Notification
-    {
-        return Notification::make()->success()
-            ->title('Registro exitoso')
-            ->body('El usuario se ha creado exitosamente')
-            ->duration(5000)
-            ->send()
-            ;
     }
 }

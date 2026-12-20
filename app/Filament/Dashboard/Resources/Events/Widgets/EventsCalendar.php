@@ -78,8 +78,8 @@ class EventsCalendar extends Widget
             }
         }
 
-        $gridStart = $month->copy()->startOfWeek(Carbon::MONDAY);
-        $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SUNDAY);
+        $gridStart = $month->copy()->startOfWeek(Carbon::SUNDAY);
+        $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SATURDAY);
         $cells = [];
 
         for ($date = $gridStart->copy(); $date->lte($gridEnd); $date->addDay()) {

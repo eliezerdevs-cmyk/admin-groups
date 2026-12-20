@@ -2,18 +2,17 @@
 
 namespace App\Filament\Dashboard\Resources\Skills\Pages;
 
+use App\Filament\Dashboard\Resources\Pages\EditResourceRecord;
 use App\Filament\Dashboard\Resources\Skills\SkillResource;
-use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditSkill extends EditRecord
+class EditSkill extends EditResourceRecord
 {
     protected static string $resource = SkillResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            $this->makeDeleteAction(),
         ];
     }
 }

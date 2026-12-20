@@ -2,30 +2,22 @@
 
 namespace App\Filament\Dashboard\Resources\Users\Pages;
 
+use App\Filament\Dashboard\Resources\Pages\EditResourceRecord;
 use App\Filament\Dashboard\Resources\Users\UserResource;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditUser extends EditRecord
+class EditUser extends EditResourceRecord
 {
     protected static string $resource = UserResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            ViewAction::make(),
-            DeleteAction::make(),
-            ForceDeleteAction::make(),
-            RestoreAction::make(),
+            ViewAction::make()->color('gray'),
+            $this->makeDeleteAction(),
+            $this->makeForceDeleteAction(),
+            $this->makeRestoreAction(),
         ];
-    }
-
-    protected function getRedirectUrl(): string
-    {
-        return $this->getResource()::getUrl('index');
     }
 
     protected function mutateFormDataBeforeSave(array $data): array

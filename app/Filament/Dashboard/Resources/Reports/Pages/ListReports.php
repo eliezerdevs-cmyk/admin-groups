@@ -2,8 +2,8 @@
 
 namespace App\Filament\Dashboard\Resources\Reports\Pages;
 
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use App\Filament\Dashboard\Resources\Reports\ReportResource;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListReports extends ListRecords
@@ -13,7 +13,7 @@ class ListReports extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            ResourceTableActions::create(),
         ];
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Dashboard\Resources\Reports\Pages;
 
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use App\Filament\Dashboard\Resources\Reports\ReportResource;
-use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewReport extends ViewRecord
@@ -13,7 +13,7 @@ class ViewReport extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            ResourceTableActions::edit(),
         ];
     }
 }

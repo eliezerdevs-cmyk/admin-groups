@@ -2,8 +2,8 @@
 
 namespace App\Filament\Dashboard\Resources\Events\Pages;
 
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use App\Filament\Dashboard\Resources\Events\EventResource;
-use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewEvent extends ViewRecord
@@ -13,7 +13,7 @@ class ViewEvent extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            ResourceTableActions::edit(),
         ];
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Filament\Dashboard\Resources\Groups\Pages;
 
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use App\Filament\Dashboard\Resources\Groups\GroupResource;
-use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewGroup extends ViewRecord
@@ -13,7 +13,7 @@ class ViewGroup extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            ResourceTableActions::edit(),
         ];
     }
 }

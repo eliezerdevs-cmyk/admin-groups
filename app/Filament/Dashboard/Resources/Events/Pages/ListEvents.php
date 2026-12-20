@@ -2,8 +2,8 @@
 
 namespace App\Filament\Dashboard\Resources\Events\Pages;
 
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use App\Filament\Dashboard\Resources\Events\EventResource;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListEvents extends ListRecords
@@ -13,7 +13,7 @@ class ListEvents extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            ResourceTableActions::create(),
         ];
     }
 }

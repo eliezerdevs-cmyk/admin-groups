@@ -2,8 +2,8 @@
 
 namespace App\Filament\Dashboard\Resources\Skills\Pages;
 
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use App\Filament\Dashboard\Resources\Skills\SkillResource;
-use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
 class ListSkills extends ListRecords
@@ -13,7 +13,7 @@ class ListSkills extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            ResourceTableActions::create(),
         ];
     }
 }

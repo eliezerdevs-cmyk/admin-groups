@@ -293,7 +293,7 @@
                 <table class="ec-calendar-table">
                     <thead>
                         <tr>
-                            @foreach (['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as $weekday)
+                            @foreach (['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] as $weekday)
                                 <th class="ec-weekday-header">
                                     {{ $weekday }}
                                 </th>

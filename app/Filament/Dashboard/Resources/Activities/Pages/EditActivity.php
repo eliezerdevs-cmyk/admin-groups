@@ -3,23 +3,20 @@
 namespace App\Filament\Dashboard\Resources\Activities\Pages;
 
 use App\Filament\Dashboard\Resources\Activities\ActivityResource;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\RestoreAction;
+use App\Filament\Dashboard\Resources\Pages\EditResourceRecord;
 use Filament\Actions\ViewAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditActivity extends EditRecord
+class EditActivity extends EditResourceRecord
 {
     protected static string $resource = ActivityResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            ViewAction::make(),
-            DeleteAction::make(),
-            ForceDeleteAction::make(),
-            RestoreAction::make(),
+            ViewAction::make()->color('gray'),
+            $this->makeDeleteAction(),
+            $this->makeForceDeleteAction(),
+            $this->makeRestoreAction(),
         ];
     }
 }

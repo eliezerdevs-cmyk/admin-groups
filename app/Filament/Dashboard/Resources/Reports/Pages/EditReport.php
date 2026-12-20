@@ -2,24 +2,21 @@
 
 namespace App\Filament\Dashboard\Resources\Reports\Pages;
 
+use App\Filament\Dashboard\Resources\Pages\EditResourceRecord;
 use App\Filament\Dashboard\Resources\Reports\ReportResource;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditReport extends EditRecord
+class EditReport extends EditResourceRecord
 {
     protected static string $resource = ReportResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            ViewAction::make(),
-            DeleteAction::make(),
-            ForceDeleteAction::make(),
-            RestoreAction::make(),
+            ViewAction::make()->color('gray'),
+            $this->makeDeleteAction(),
+            $this->makeForceDeleteAction(),
+            $this->makeRestoreAction(),
         ];
     }
 }

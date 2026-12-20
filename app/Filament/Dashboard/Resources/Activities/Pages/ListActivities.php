@@ -3,7 +3,7 @@
 namespace App\Filament\Dashboard\Resources\Activities\Pages;
 
 use App\Filament\Dashboard\Resources\Activities\ActivityResource;
-use Filament\Actions\CreateAction;
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use Filament\Resources\Pages\ListRecords;
 
 class ListActivities extends ListRecords
@@ -13,7 +13,7 @@ class ListActivities extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make(),
+            ResourceTableActions::create(),
         ];
     }
 }

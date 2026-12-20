@@ -3,7 +3,7 @@
 namespace App\Filament\Dashboard\Resources\Activities\Pages;
 
 use App\Filament\Dashboard\Resources\Activities\ActivityResource;
-use Filament\Actions\EditAction;
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewActivity extends ViewRecord
@@ -13,7 +13,7 @@ class ViewActivity extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make(),
+            ResourceTableActions::edit(),
         ];
     }
 }

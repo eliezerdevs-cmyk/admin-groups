@@ -2,20 +2,15 @@
 
 namespace App\Filament\Dashboard\Resources\Reports\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreBulkAction;
-use Filament\Actions\ViewAction;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TrashedFilter;
-use Filament\Tables\Table;
+use App\Filament\Dashboard\Resources\Concerns\ResourceTableActions;
+use App\Models\Group;
 use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
-use App\Models\Group;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
 use Livewire\Component as Livewire;
 
 class ReportsTable
@@ -82,6 +77,7 @@ class ReportsTable
                             'start_date' => $data['start_date'],
                             'end_date' => $data['end_date'],
                         ]));
+
                         return $livewire->js("window.open('{$url}', '_blank')");
                     }),
             ])
@@ -95,33 +91,29 @@ class ReportsTable
                 TextColumn::make('date')
                     ->label('Fecha del Reporte')
                     ->date()
-                    ->formatStateUsing(fn(string $state): string => Carbon::parse($state)->format('d-M-Y'))
+                    ->formatStateUsing(fn (string $state): string => Carbon::parse($state)->format('d-M-Y'))
                     ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Fecha de creación')
                     ->date()
-                    ->formatStateUsing(fn(string $state): string => Carbon::parse($state)->format('d-M-Y'))
+                    ->formatStateUsing(fn (string $state): string => Carbon::parse($state)->format('d-M-Y'))
                     ->sortable(),
             ])
             ->filters([
                 TrashedFilter::make(),
             ])
             ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
+                ResourceTableActions::view(),
+                ResourceTableActions::edit(),
                 Action::make('downloadPdf')
                     ->label('Descargar')
                     ->icon('heroicon-o-document-arrow-down')
                     ->color('success')
-                    ->url(fn($record): string => route('reports.pdf', $record))
+                    ->url(fn ($record): string => route('reports.pdf', $record))
                     ->openUrlInNewTab(),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
-                ]),
+                ResourceTableActions::bulkActions(),
             ]);
     }
 }
