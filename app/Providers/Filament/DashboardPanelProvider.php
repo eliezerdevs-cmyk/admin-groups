@@ -2,14 +2,19 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Dashboard\Resources\Events\Widgets\EventsCalendar;
+use App\Filament\Dashboard\Resources\Users\Widgets\CountRegisters;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Livewire\Notifications;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Assets\Js;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\VerticalAlignment;
@@ -21,7 +26,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Filament\Navigation\NavigationItem;
+
 class DashboardPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -31,11 +36,14 @@ class DashboardPanelProvider extends PanelProvider
 
         return $panel
             ->default()
-            //->viteTheme('resources/css/app.css')
+            // ->viteTheme('resources/css/app.css')
             ->id('dashboard')
             ->path('dashboard')
             ->login()
             ->profile()
+            ->assets([
+                Js::make('attendance-qr-scanner', asset('js/attendance-qr-scanner.js'))->defer(),
+            ])
             ->navigationItems([
                 NavigationItem::make('Mi Perfil')
                     ->url(fn (): string => filament()->getProfileUrl())
@@ -55,8 +63,8 @@ class DashboardPanelProvider extends PanelProvider
             ->widgets([
                 /* AccountWidget::class,
                 FilamentInfoWidget::class, */
-                \App\Filament\Dashboard\Resources\Users\Widgets\CountRegisters::class,
-                \App\Filament\Dashboard\Resources\Events\Widgets\EventsCalendar::class,
+                CountRegisters::class,
+                EventsCalendar::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -70,7 +78,7 @@ class DashboardPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->plugins([
-                \BezhanSalleh\FilamentShield\FilamentShieldPlugin::make()
+                FilamentShieldPlugin::make(),
             ])
             ->authMiddleware([
                 Authenticate::class,

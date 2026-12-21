@@ -56,3 +56,9 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Asistencias
+
+Las asistencias guardan una fila por usuario y día y registran cada movimiento por separado. El primer movimiento es una entrada; los siguientes alternan entre salida y entrada. La jornada abierta se cierra automáticamente a medianoche mediante el scheduler de Laravel, por lo que el servidor debe ejecutar `php artisan schedule:run` cada minuto.
+
+La cámara requiere permiso del navegador y un contexto seguro (HTTPS o `localhost`). El lector usa `BarcodeDetector`, disponible en versiones recientes de Chrome y Edge. La migración de las tablas de asistencia debe ejecutarse manualmente con `php artisan migrate`.
